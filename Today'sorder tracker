@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body { 
+    margin: 0; height: 100vh; display: flex; flex-direction: column; 
+    align-items: center; justify-content: center; font-family: 'Inter', sans-serif;
+    background: #000; color: white; overflow: hidden;
+  }
+  #stage-info { color: #00d4ff; letter-spacing: 2px; font-size: 0.7rem; font-weight: bold; margin-bottom: 5px; }
+  #world { 
+    font-size: 110px; margin: 15px; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    filter: drop-shadow(0 0 20px rgba(0, 212, 255, 0.6));
+  }
+  .container { width: 85%; max-width: 380px; text-align: center; }
+  #stats { font-size: 3rem; font-weight: 900; margin: 5px 0; }
+  .bar-bg { width: 100%; height: 12px; background: #1a1a1a; border-radius: 50px; padding: 2px; border: 1px solid #333; }
+  #bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #00d4ff, #8000ff); border-radius: 50px; transition: width 0.8s ease; box-shadow: 0 0 15px #00d4ff; }
+  .input-area { margin-top: 30px; display: flex; gap: 8px; width: 85%; max-width: 380px; }
+  input { background: #111; border: 1px solid #444; color: white; padding: 15px; border-radius: 12px; width: 40%; font-size: 1.1rem; text-align: center; }
+  button { background: #00d4ff; color: #000; border: none; padding: 15px; border-radius: 12px; font-weight: 900; flex-grow: 1; font-size: 0.9rem; text-transform: uppercase; }
+  #reset { margin-top: 20px; color: #444; font-size: 0.7rem; text-decoration: underline; background: none; border: none; }
+</style>
+</head>
+<body onload="loadData()">
+
+  <div id="stage-info">RANK: 1/20</div>
+  <div id="world">🌑</div>
+  
+  <div class="container">
+    <div id="stats">$0</div>
+    <div class="bar-bg"><div id="bar-fill"></div></div>
+    <div id="remaining" style="color: #888; margin-top: 8px; font-size: 0.8rem;">$220.00 left</div>
+  </div>
+
+  <div class="input-area">
+    <input type="number" id="cash-in" placeholder="$" inputmode="decimal">
+    <button onclick="update()">ADD PROFIT</button>
+  </div>
+
+  <button id="reset" onclick="resetData()">RESET WORLD</button>
+
+<script>
+  let bank = 0;
+  const goal = 220;
+  
+  const stages = [
+    { t: 0, e: "🌑", n: "VOID" }, { t: 11, e: "🌪️", n: "STORM" }, { t: 22, e: "🌱", n: "SPROUT" },
+    { t: 33, e: "🌿", n: "GROWTH" }, { t: 44, e: "🍀", n: "LUCK" }, { t: 55, e: "⛺", n: "BASE" },
+    { t: 66, e: "🔥", n: "HEAT" }, { t: 77, e: "🏠", n: "HOUSE" }, { t: 88, e: "🏡", n: "HOME" },
+    { t: 100, e: "🏢", n: "OFFICE" }, { t: 112, e: "🏗️", n: "BUILD" }, { t: 124, e: "🏛️", n: "PALACE" },
+    { t: 136, e: "🚁", n: "FLIGHT" }, { t: 148, e: "🏙️", n: "CITY" }, { t: 160, e: "⚡", n: "POWER" },
+    { t: 172, e: "🚀", n: "LAUNCH" }, { t: 184, e: "🛰️", n: "ORBIT" }, { t: 196, e: "🛸", n: "GALAXY" },
+    { t: 208, e: "🌌", n: "COSMOS" }, { t: 220, e: "👑", n: "KING" }
+  ];
+
+  function loadData() {
+    const saved = localStorage.getItem('questProgress');
+    if (saved) { bank = parseFloat(saved); refreshUI(); }
+  }
+
+  function update() {
+    const val = parseFloat(document.getElementById('cash-in').value);
+    if (isNaN(val)) return;
+    bank += val;
+    if (bank > goal) bank = goal;
+    localStorage.setItem('questProgress', bank);
+    refreshUI();
+    document.getElementById('cash-in').value = "";
+  }
+
+  function refreshUI() {
+    const percent = (bank / goal) * 100;
+    document.getElementById('bar-fill').style.width = percent + "%";
+    document.getElementById('stats').innerText = "$" + bank.toFixed(2);
+    document.getElementById('remaining').innerText = "$" + (goal - bank).toFixed(2) + " to goal";
+    
+    let s = stages[0];
+    let rankIndex = 1;
+    for (let i = 0; i < stages.length; i++) {
+      if (bank >= stages[i].t) { s = stages[i]; rankIndex = i + 1; }
+    }
+
+    const w = document.getElementById('world');
+    w.innerText = s.e;
+    document.getElementById('stage-info').innerText = `RANK: ${rankIndex}/20 — ${s.n}`;
+    document.body.style.background = `radial-gradient(circle at center, rgba(0, 212, 255, ${percent/300}) 0%, #000 100%)`;
+  }
+
+  function resetData() {
+    if(confirm("Are you sure you want to reset your progress?")) {
+      bank = 0;
+      localStorage.removeItem('questProgress');
+      refreshUI();
+    }
+  }
+</script>
+</body>
+</html>
